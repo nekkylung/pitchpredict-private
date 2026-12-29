@@ -1,4 +1,4 @@
-// Basic-auth gate for the private PitchPredict site.
+// Basic-auth gate for the private xGPredict90 site.
 // SITE_USER / SITE_PASS are Cloudflare secrets (set in the dashboard, never in git).
 // If they are not set, every request is refused (fail closed).
 function eq(a, b) {
@@ -10,7 +10,7 @@ function eq(a, b) {
 function deny() {
   return new Response('Login required', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="PitchPredict", charset="UTF-8"', 'Cache-Control': 'no-store' },
+    headers: { 'WWW-Authenticate': 'Basic realm="xGPredict90", charset="UTF-8"', 'Cache-Control': 'no-store' },
   });
 }
 export default {
