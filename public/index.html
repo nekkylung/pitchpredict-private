@@ -458,17 +458,19 @@ function myRender(d,R){
  const NW=L=>{const o={};for(const[c,x]of L)if(!x.hk)o[`${c.h} – ${c.a}`]=x.hkwhy||(c.hkjc?'馬會無此盤':'未有馬會賠率資料');return o};  // 每場各自的馬會提示（顯示在該場下面）
  const legTxt=(c,x)=>`${MYZH.l[c.lg]||c.lg||''}👉🏻${c.time||''} ${c.h} – ${c.a} ${x.t==='精選'?'':x.t+' '}${x.lab} @${f2(OD(x))}`;
  // 已記錄（新規則）優先；沒有記錄的日子即時按同一規則預覽
+ // 同一場同一類盤口（精選分勝負／大細）記錄過就不再出新選項，與 my_rules.py 一致（用戶 2026-12-29）
+ const MKT=k=>{const p=k.split('|');let t=p[3]||'';if(t==='精選')t+=/^[大小]/.test(p[4]||'')?'大細':'勝負';return p.slice(0,3).concat(t).join('|')};
  let logged=(R&&R.recent||[]).filter(r=>r.date===d&&!r.kind.endsWith('(舊)'));const used=new Set();let items=[];
  // 已記錄的腿：當前分析卡的選項如有改動（例如盤線變了），仍按記錄重建（聯賽、時間、隊名、選項、記錄賠率）
  const fromKey=s=>{const i=s.lastIndexOf('@'),k=s.slice(0,i),od=+s.slice(i+1),[lg,h,a,t,lab]=k.split('|');const L=leg[k];if(L)return L;
   const c=(D[d]||[]).find(c=>c.h===h&&c.a===a)||{lg,h,a,time:'',date:d};return [c,{t,lab,od}]};
- for(const r of logged){const raw=r.legs.split(' ## ');const ls=raw.map(s=>s.slice(0,s.lastIndexOf('@')));ls.forEach(k=>used.add(k));
+ for(const r of logged){const raw=r.legs.split(' ## ');const ls=raw.map(s=>s.slice(0,s.lastIndexOf('@')));ls.forEach(k=>{used.add(k);used.add('M:'+MKT(k))});
   const i2=ls.some(k=>k.startsWith('I2|'));
   if(r.kind==='二串一'){const L=raw.map(fromKey);items.push({id:r.kind+r.legs,i2,nohk:NOHK(L),nw:NW(L),g:r.grade,res:r.res,t:L.every(Boolean)?`【二串一】\n${L.slice().sort((p,q)=>(p[0].time||'').localeCompare(q[0].time||'')).map(([c,x])=>legTxt(c,x)).join('\n')}\n⚽總賠率 @${f2(L.reduce((p,[c,x])=>p*OD(x),1))}`:`【二串一】\n👉🏻${r.pick}\n⚽總賠率 @${f2(r.odds)}`})}
   else{const L=fromKey(raw[0]);items.push({id:r.kind+r.legs,i2,nohk:NOHK([L]),nw:NW([L]),g:r.grade,res:r.res,t:`【單場】\n`+legTxt(...L)})}}
  const ord=it=>((it.t.match(/\d\d:\d\d/g)||['99:99']).sort()[0])+(it.t.includes('【二串一】')?'0':'1');
  const rest=[];let pv=false;const pool=[];
- for(const c of cs)for(const x of c.my){const k=key(c,x);if(used.has(k)||!x.od||x.od<1.4)continue;
+ for(const c of cs)for(const x of c.my){const k=key(c,x);if(used.has(k)||used.has('M:'+MKT(k))||!x.od||x.od<1.4)continue;
   if(!logged.length&&x.od>=1.6){pv=true;items.push({id:'S'+k,i2:c.lg==='I2',nohk:NOHK([[c,x]]),nw:NW([[c,x]]),g:x.g||myGrade(x.od,x.pk),res:x.res,t:`【單場】\n${legTxt(c,x)}`})}
   else if(c.lg==='I2')rest.push([+x.pk||0,c,x]);else pool.push([+x.pk||0,c,x])}  // 二串一不夾意乙（用戶 2026-12-27）
  pool.sort((a,b)=>b[0]-a[0]);
